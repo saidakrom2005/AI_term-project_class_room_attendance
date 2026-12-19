@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101d35"><title>Classroom attendance · Scratch AI</title>
+  <style>
+    :root{--navy:#101d35;--blue:#385cff;--ink:#16233a;--muted:#687891;--line:#dce4ef;--bg:#f3f6fb;--green:#087c58;--red:#b43b4b;--amber:#976009}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+    header{background:var(--navy);color:#fff;padding:16px max(20px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .brand{font-weight:750;letter-spacing:.01em}.model-pill{border:1px solid #52617b;border-radius:99px;padding:6px 11px;color:#dbe4f5;font-size:12px}
+    main{max-width:1120px;margin:34px auto;padding:0 20px}.intro{margin:0 0 22px}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:800;color:var(--blue)}h1{font-size:clamp(28px,5vw,44px);line-height:1.08;margin:7px 0 10px;letter-spacing:-.035em}.intro p{margin:0;color:var(--muted);max-width:700px}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px #233b5a0b;padding:22px}.upload-row{display:flex;align-items:center;gap:16px}.picker{flex:1;border:1.5px dashed #aec0dc;border-radius:14px;background:#f9fbfe;padding:16px}.picker strong{display:block;margin-bottom:3px}.picker small,.subtle{color:var(--muted)}input[type=file]{display:block;margin-top:12px;max-width:100%}
+    button,.button{border:0;border-radius:12px;padding:13px 17px;background:var(--blue);color:white;font:700 15px inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}button:disabled{opacity:.6;cursor:wait}.button.secondary,button.secondary{background:#edf2fb;color:#223452;border:1px solid var(--line)}.fineprint{font-size:12px;color:var(--muted);margin:12px 0 0}.error{display:none;margin-top:15px;padding:12px 14px;border-radius:12px;background:#fff0f0;color:#9a2937}
+    .results{margin-top:28px;display:none}.results-head{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:0 0 14px}h2{font-size:24px;margin:0}.summary{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 18px}.stat{padding:7px 11px;border-radius:99px;background:#e9eef7;color:#30435f;font-size:13px;font-weight:650}.stat.green{background:#e3f5ee;color:var(--green)}.stat.amber{background:#fff3d9;color:var(--amber)}
+    .notice{padding:12px 14px;margin-bottom:16px;border-left:3px solid #7894d6;background:#f2f6ff;color:#425777;border-radius:0 10px 10px 0;font-size:13px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.student{border:1px solid var(--line);background:#fff;border-radius:16px;padding:16px;min-width:0}.student-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.student h3{font-size:16px;margin:0;overflow-wrap:anywhere}.badge{white-space:nowrap;border-radius:99px;padding:5px 9px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:#edf1f7;color:#5d6a7f}.badge.present{background:#e3f5ee;color:var(--green)}.badge.absent{background:#ffebed;color:var(--red)}.badge.needs_review{background:#fff3d9;color:var(--amber)}
+    .evidence{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}.evidence figure{margin:0;min-width:0}.evidence img{width:100%;height:150px;object-fit:cover;background:#edf1f6;border-radius:10px;border:1px solid var(--line)}.evidence figcaption{font-size:11px;color:var(--muted);margin-top:4px}.scoreline{display:flex;justify-content:space-between;gap:8px;color:#50617b;font-size:13px}.scoreline b{color:var(--ink)}.photos{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.actions{display:flex;gap:8px;margin-top:13px}.actions button{flex:1;padding:10px;min-height:42px}.actions .present-btn{background:var(--green)}.actions .absent-btn{background:#fff;color:var(--red);border:1px solid #efcbd0}
+    .previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0 18px}.previews img{width:100%;border-radius:12px;border:1px solid var(--line)}.section-label{font-size:13px;color:var(--muted);font-weight:700;margin:20px 0 9px}.empty{border:1px dashed var(--line);padding:16px;border-radius:12px;color:var(--muted)}
+    @media(max-width:700px){main{margin:24px auto;padding:0 14px}.panel{padding:16px;border-radius:16px}.upload-row{align-items:stretch;flex-direction:column}.upload-row>button{width:100%}.cards{grid-template-columns:1fr}.evidence img{height:170px}.results-head{align-items:flex-start;flex-direction:column}.button{width:100%}header{padding:13px 15px}}
+  </style>
+</head>
+<body>
+<header><div class="brand">◉ &nbsp; Classroom Attendance</div><div class="model-pill">Scratch CNN · ArcFace review</div></header>
+<main>
+  <section class="intro"><div class="eyebrow">Phone photo workflow</div><h1>Review attendance from class photos.</h1><p>Upload a few wide photos. The custom detector finds faces and the custom recognizer suggests one of the enrolled students. Review the matches and download the attendance CSV.</p></section>
+  <section class="panel">
+    <form id="upload-form">
+      <div class="upload-row"><div class="picker"><strong>Choose classroom photos</strong><small>Use clear, front-facing photos. Select up to 8 JPG, PNG, or WebP images.</small><input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required></div><button id="submit" type="submit">✦ &nbsp; Analyze photos</button></div>
+      <p class="fineprint">A cosine score above {{ (threshold*100)|int }}% is initially marked present. Scores rank the enrolled identities and are not probabilities. You can correct any result.</p>
+    </form><div id="error" class="error" role="alert"></div>
+  </section>
+  <section id="results" class="results">
+    <div class="results-head"><div><div class="eyebrow">Professor review</div><h2>Attendance results</h2></div><a id="download" class="button secondary" href="#">↓ &nbsp; Download CSV</a></div>
+    <div id="summary" class="summary"></div>
+    <div class="notice">Each card compares the detected face crop with one reference image from that student’s enrolled folder. The AI suggestion is a ranking result; confirm or correct it using the buttons.</div>
+    <div id="preview-wrap" hidden><div class="section-label">Annotated photo previews</div><div id="previews" class="previews"></div></div>
+    <div class="section-label">Student decisions</div><div id="cards" class="cards"></div>
+  </section>
+</main>
+<script>
+const form=document.querySelector('#upload-form'), submit=document.querySelector('#submit'), errorBox=document.querySelector('#error');
+let activeRun='';
+form.addEventListener('submit',async event=>{
+  event.preventDefault();errorBox.style.display='none';const files=document.querySelector('#photos').files;
+  if(!files.length){showError('Choose at least one classroom photo.');return}
+  const data=new FormData();for(const file of files)data.append('photos',file);
+  submit.disabled=true;submit.textContent='Analyzing photos…';document.querySelector('#results').style.display='none';
+  try{const response=await fetch('/api/process',{method:'POST',body:data});const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not analyze these photos.');render(result)}
+  catch(err){showError(err.message)}finally{submit.disabled=false;submit.innerHTML='✦ &nbsp; Analyze photos'}
+});
+function showError(message){errorBox.textContent=message;errorBox.style.display='block'}
+function render(result){activeRun=result.run_id;const records=result.students;const present=records.filter(x=>x.status==='present').length, review=records.filter(x=>x.status==='needs_review').length, missed=records.filter(x=>x.status==='not_detected').length;
+  document.querySelector('#summary').innerHTML=`<span class="stat green">${present} auto-present</span><span class="stat amber">${review} need review</span><span class="stat">${missed} not detected</span><span class="stat">${records.length} enrolled</span>`;
+  document.querySelector('#download').href=result.csv_url;
+  const previewWrap=document.querySelector('#preview-wrap'), previews=document.querySelector('#previews');previews.replaceChildren();
+  if(result.previews.length){previewWrap.hidden=false;for(const src of result.previews){const img=document.createElement('img');img.src=src;img.alt='Annotated classroom photo';previews.append(img)}}else previewWrap.hidden=true;
+  const cards=document.querySelector('#cards');cards.replaceChildren();for(const record of records)cards.append(makeCard(record));
+  document.querySelector('#results').style.display='block';document.querySelector('#results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function makeCard(r){const card=document.createElement('article');card.className='student';card.dataset.identity=r.identity;
+  const score=r.best_cosine_similarity==null?null:(100*r.best_cosine_similarity).toFixed(1);
+  const statusText=r.status==='needs_review'?'Needs review':r.status==='not_detected'?'Not detected':r.status;
+  card.innerHTML=`<div class="student-top"><h3>${escapeHtml(r.identity)}</h3><span class="badge ${r.status}">${statusText}</span></div>
+    <div class="evidence"><figure>${r.face_crop?`<img src="${r.face_crop}" alt="Detected face crop">`:'<div class="empty">No face crop</div>'}<figcaption>Detected in class photo</figcaption></figure><figure><img src="${r.reference_crop}" alt="Enrolled reference photo" onerror="this.style.display='none'"><figcaption>Enrolled reference</figcaption></figure></div>
+    <div class="scoreline"><span>Cosine similarity</span><b>${score===null?'—':score+'%'}</b></div><div class="photos">Seen in ${r.candidate_observations} face match(es)${r.evidence_photos.length?' · '+r.evidence_photos.map(escapeHtml).join(', '):''}</div>
+    <div class="actions">${r.status==='present'?'<button class="present-btn" data-status="present">✓ Present</button><button class="absent-btn" data-status="absent">Mark absent</button>':'<button class="present-btn" data-status="present">Mark present</button><button class="absent-btn" data-status="absent">Mark absent</button>'}</div>`;
+  card.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>setDecision(r.identity,button.dataset.status,card)));return card;
+}
+async function setDecision(identity,status,card){const buttons=card.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);try{const response=await fetch(`/api/runs/${activeRun}/decision`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identity,status})});const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Could not save correction.');const updated=makeCard(payload.student);card.replaceWith(updated);const records=[...document.querySelectorAll('.student')];const present=records.filter(x=>x.querySelector('.badge').classList.contains('present')).length;const absent=records.filter(x=>x.querySelector('.badge').classList.contains('absent')).length;const rest=records.length-present-absent;document.querySelector('#summary').innerHTML=`<span class="stat green">${present} present</span><span class="stat" style="background:#ffebed;color:var(--red)">${absent} absent</span><span class="stat amber">${rest} pending / missed</span><span class="stat">${records.length} enrolled</span>`}catch(err){buttons.forEach(b=>b.disabled=false);showError(err.message)}}
+</script>
+</body>
+</html>

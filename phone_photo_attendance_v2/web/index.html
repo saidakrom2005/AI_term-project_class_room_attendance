@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101d36"><title>Classroom Attendance · V2</title>
+<style>
+:root{--ink:#17243b;--muted:#68758a;--line:#e4e9f1;--paper:#fff;--bg:#f4f7fb;--blue:#335cff;--green:#14805e;--amber:#9b5c00;--red:#b33b48}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}header{background:#101d36;color:#fff;padding:20px max(20px,calc((100% - 1050px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:750;letter-spacing:.2px}.tag{font-size:12px;color:#b7c4dc;border:1px solid #40506b;padding:5px 9px;border-radius:99px}main{max-width:1050px;margin:28px auto;padding:0 18px}.intro{margin-bottom:20px}.intro h1{font-size:clamp(25px,5vw,36px);line-height:1.1;margin:0 0 9px;letter-spacing:-.7px}.intro p{color:var(--muted);margin:0;max-width:700px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 8px 30px #19355b0a}.upload{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.drop{flex:1;min-width:230px;border:1.5px dashed #b8c5d9;background:#f9fbfe;border-radius:13px;padding:16px}.drop label{display:block;font-weight:650;margin-bottom:4px}.drop small{color:var(--muted)}input[type=file]{display:block;max-width:100%;margin-top:10px}button,.download{font:inherit;border:0;border-radius:10px;padding:11px 16px;font-weight:680;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}.primary{background:var(--blue);color:white}.secondary{background:#edf1f8;color:var(--ink)}button:disabled{opacity:.55;cursor:wait}.note{font-size:12px;color:var(--muted);margin:12px 0 0}.status{margin:14px 2px 0;color:var(--muted);min-height:22px}.summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:28px 0 12px}.summary h2{font-size:20px;margin:0}.counts{display:flex;gap:8px;flex-wrap:wrap}.pill{font-size:12px;font-weight:700;border-radius:99px;padding:5px 9px;background:#edf1f8;color:#4b5b73}.grid{display:grid;gap:12px}.student{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.student-main{min-width:0}.name{font-size:16px;font-weight:730;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-top:3px}.evidence{display:flex;gap:8px;margin-top:12px;overflow:auto}.evidence figure{margin:0;min-width:95px;width:112px}.evidence img{width:112px;height:92px;display:block;object-fit:cover;border-radius:9px;background:#edf1f8;border:1px solid var(--line)}.evidence figcaption{font-size:10px;color:var(--muted);margin-top:4px}.actions{display:flex;flex-direction:column;gap:7px}.actions button{padding:9px 11px;font-size:13px}.present{background:#e3f5ed;color:var(--green)}.absent{background:#fff0f0;color:var(--red)}.chosen{outline:2px solid currentColor}.pending{color:var(--amber)}.empty{padding:30px;text-align:center;color:var(--muted)}.hidden{display:none!important}.foot{color:#8691a2;font-size:11px;text-align:center;margin:24px 0 36px}@media(max-width:560px){main{margin-top:20px;padding:0 12px}.panel{padding:14px}.upload{align-items:stretch}.upload .primary{width:100%}.student{grid-template-columns:1fr}.actions{flex-direction:row}.actions button{flex:1}.summary{align-items:flex-start;flex-direction:column}}
+.attendance-group{grid-column:1/-1;display:grid;gap:10px}.group-title{font-size:14px;font-weight:750;margin:7px 2px 0}
+</style>
+</head>
+<body>
+<header><div class="brand">◉ &nbsp;Classroom Attendance</div><div class="tag">V2 · AI assisted review</div></header>
+<main>
+<section class="intro"><h1>Take attendance from class photos.</h1><p>Upload a few wide classroom photos. The AI finds faces and suggests roster matches; confirm each student before you save the record.</p></section>
+<section class="panel"><form id="uploadForm"><div class="upload"><div class="drop"><label for="photos">Choose classroom photos</label><small>Take 2–3 photos from the front so faces are visible. JPG, PNG or WebP.</small><input id="photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple required></div><button class="primary" id="processBtn" type="submit">✦ &nbsp;Analyze photos</button></div><p class="note">Face similarity is a ranking score, not a probability. All matches start pending and need professor review.</p></form><div class="status" id="message" role="status"></div></section>
+<section id="results" class="hidden"><div class="summary"><h2>Review attendance</h2><div class="counts" id="counts"></div></div><div class="grid" id="students"></div><div style="margin-top:14px;display:flex;gap:9px;flex-wrap:wrap"><a id="download" class="download primary" href="#">↓ &nbsp;Download attendance CSV</a><button id="newRun" class="secondary" type="button">Start another session</button></div></section>
+<p class="foot">For the pilot, keep the original class photos only as long as needed for review. Anyone on the same network can access this prototype.</p>
+</main>
+<script>
+const form=document.querySelector('#uploadForm'),files=document.querySelector('#photos'),btn=document.querySelector('#processBtn'),message=document.querySelector('#message'),results=document.querySelector('#results'),cards=document.querySelector('#students'),counts=document.querySelector('#counts');let currentRun='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+form.addEventListener('submit',async e=>{e.preventDefault();if(!files.files.length)return;btn.disabled=true;message.textContent='Uploading photos and starting face analysis… This can take a little while the model downloads on first use.';try{const data=new FormData();for(const file of files.files)data.append('photos',file);const response=await fetch('/api/process',{method:'POST',body:data});const payload=await response.json();if(!response.ok)throw new Error(payload.error||'Processing failed');currentRun=payload.run_id;await loadResults();message.textContent='Analysis ready. Confirm the attendance suggestions below.';results.classList.remove('hidden');results.scrollIntoView({behavior:'smooth'});}catch(error){message.textContent=error.message;}finally{btn.disabled=false;}});
+async function loadResults(){
+ const response=await fetch(`/api/results/${encodeURIComponent(currentRun)}`);
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.error||'Could not load attendance results.');
+ cards.innerHTML='';
+ let autoPresent=0,confirmed=0,markedAbsent=0,suggested=0,notDetected=0;
+ const groups=[
+  {title:'AI marked present · over 65% similarity · mark absent to correct',rows:[]},
+  {title:'AI suggests a match · review before deciding',rows:[]},
+  {title:'No face detected · check before marking absent',rows:[]},
+  {title:'Confirmed present',rows:[]},
+  {title:'Marked absent',rows:[]}
+ ];
+ for(const row of data.students){
+  const decision=row.professor_decision||'pending';
+  const hasCandidate=Number(row.candidate_observations)>0;
+  if(decision==='auto_present'){autoPresent++;groups[0].rows.push(row)}
+  else if(decision==='present'){confirmed++;groups[3].rows.push(row)}
+  else if(decision==='absent'){markedAbsent++;groups[4].rows.push(row)}
+  else if(hasCandidate){suggested++;groups[1].rows.push(row)}
+  else{notDetected++;groups[2].rows.push(row)}
+ }
+ for(const group of groups){
+  if(!group.rows.length)continue;
+  const section=document.createElement('section');section.className='attendance-group';
+  const title=document.createElement('h3');title.className='group-title';title.textContent=group.title;
+  const list=document.createElement('div');list.className='grid';section.append(title,list);cards.append(section);
+  for(const row of group.rows){
+   const decision=row.professor_decision||'pending';
+   const face=row.face_crop?`<figure><img loading="lazy" src="/runs/${encodeURIComponent(currentRun)}/${row.face_crop}" alt="Detected face"><figcaption>Class photo · ${esc(row.evidence_photos||'')}</figcaption></figure>`:'';
+   const ref=row.reference_crop?`<figure><img loading="lazy" src="/runs/${encodeURIComponent(currentRun)}/${row.reference_crop}" alt="Enrollment reference"><figcaption>Roster reference</figcaption></figure>`:'';
+   const rawScore=Number(row.best_cosine_similarity);
+   const score=Number.isFinite(rawScore)?`Similarity score ${(rawScore*100).toFixed(1)}% · ${esc(row.candidate_observations)} observation(s)`:'No face candidate found';
+   const state=decision==='auto_present'?'AI marked present':decision==='pending'?(Number(row.candidate_observations)>0?'AI match · needs confirmation':'Not detected · needs review'):`Marked ${decision}`;
+   const actions=decision==='auto_present'
+    ?`<button class="absent" data-choice="absent" data-name="${esc(row.identity)}">✕ Mark absent</button>`
+    :`<button class="present ${decision==='present'?'chosen':''}" data-choice="present" data-name="${esc(row.identity)}">✓ Present</button><button class="absent ${decision==='absent'?'chosen':''}" data-choice="absent" data-name="${esc(row.identity)}">✕ Absent</button>`;
+   const article=document.createElement('article');article.className='student';
+   article.innerHTML=`<div class="student-main"><div class="name">${esc(row.identity)}</div><div class="meta ${decision==='pending'?'pending':''}">${esc(state)} · ${score}</div><div class="evidence">${face}${ref}</div></div><div class="actions">${actions}</div>`;
+   list.append(article);
+  }
+ }
+ counts.innerHTML=`<span class="pill">${autoPresent} AI present</span><span class="pill">${suggested} matches to review</span><span class="pill">${notDetected} not detected</span><span class="pill">${confirmed} confirmed</span><span class="pill">${markedAbsent} absent</span>`;
+ document.querySelector('#download').href=`/api/download/${encodeURIComponent(currentRun)}`;
+}
+cards.addEventListener('click',async e=>{const button=e.target.closest('button[data-choice]');if(!button)return;button.disabled=true;try{const response=await fetch(`/api/results/${encodeURIComponent(currentRun)}/decision`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identity:button.dataset.name,decision:button.dataset.choice})});const result=await response.json();if(!response.ok)throw new Error(result.error);await loadResults();}catch(error){message.textContent=error.message;}finally{button.disabled=false;}});
+document.querySelector('#newRun').addEventListener('click',()=>{currentRun='';files.value='';results.classList.add('hidden');message.textContent='Ready for another session.';window.scrollTo({top:0,behavior:'smooth'});});
+</script>
+</body></html>

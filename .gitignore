@@ -1,0 +1,20 @@
+# Private datasets and generated face/attendance records
+datasets/
+**/runs/
+**/uploads/
+**/.attendance_cache/
+**/.pretrained_cache/
+
+# Trained or identity-derived weights and local detector artifacts
+**/checkpoints/*.pt
+**/checkpoints/*.pth
+**/checkpoints/*.onnx
+YOLO+OPENCV+LBPHFR/*.pt
+YOLO+OPENCV+LBPHFR/face_recognizer.yml
+
+# Python/Jupyter local files
+**/__pycache__/
+**/*.py[cod]
+**/.ipynb_checkpoints/
+.env
+.env.*

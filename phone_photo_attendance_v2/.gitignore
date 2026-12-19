@@ -1,0 +1,5 @@
+checkpoints/
+__pycache__/
+runs/
+.pretrained_cache/
+uploads/
